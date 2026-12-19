@@ -369,21 +369,20 @@ body.tv-mode {
   flex: 1;
   min-height: 0;
   margin-bottom: 0;
-  padding: 0.65rem 0.9rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  padding: 0.6rem 0.85rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.2rem;
   overflow: hidden;
 }
 
 .tv-stage .panel-head {
-  flex-shrink: 0;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.15rem;
 }
 
 .tv-stage .tanks-row,
 .tv-stage .bowsers-row {
-  flex: 1;
+  height: 100%;
   min-height: 0;
   gap: 0.75rem;
   align-items: stretch;
@@ -392,10 +391,12 @@ body.tv-mode {
 .tv-stage .asset-card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  padding: 0.45rem 0.65rem;
+  height: 100%;
   min-height: 0;
+  padding: 0.45rem 0.7rem;
+  overflow: hidden;
 }
 
 .tv-stage .asset-title {
@@ -404,26 +405,31 @@ body.tv-mode {
 }
 
 .tv-stage .tank-svg {
-  height: clamp(95px, 19vh, 195px);
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 22vh;
   width: auto;
   max-width: 100%;
   margin: 0.15rem auto;
 }
 
 .tv-stage .bowser-svg {
-  height: clamp(82px, 16vh, 165px);
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 20vh;
   width: auto;
   max-width: 100%;
   margin: 0.15rem auto;
 }
 
 .tv-stage .manifold-container {
-  flex-shrink: 0;
   margin: -0.15rem 0;
 }
 
 .tv-stage .manifold-svg {
-  height: clamp(32px, 5.5vh, 68px);
+  height: clamp(32px, 5vh, 56px);
 }
 
 .tv-stage .asset-qty {

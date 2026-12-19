@@ -1,7 +1,11 @@
 import { loadState, computeTotals, onSyncMessage } from './state.js';
 import {
-  renderVendorTankCard, renderBowserCard, renderManifoldSvg,
-  setVendorVisual, setBowserVisual, animateFlow,
+  renderVendorTankCard,
+  renderBowserCard,
+  renderManifoldSvg,
+  setVendorVisual,
+  setBowserVisual,
+  animateFlow,
 } from './graphics.js';
 import { escapeHtml, formatStamp } from './reports.js';
 
@@ -9,14 +13,21 @@ let state = loadState();
 const $ = (id) => document.getElementById(id);
 
 function updateClock() {
-  $('tvClock').textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+  const clock = $('tvClock');
+  if (clock) {
+    clock.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+  }
 }
 
 function syncFullscreenState() {
-  const isFs = Boolean(document.fullscreenElement) || window.innerHeight >= window.screen.height - 5;
+  const isFs =
+    Boolean(document.fullscreenElement) ||
+    window.innerHeight >= window.screen.height - 5;
   document.body.classList.toggle('is-fullscreen', isFs);
   const btn = $('fullscreenBtn');
-  if (btn) btn.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+  if (btn) {
+    btn.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+  }
 }
 
 function renderTv() {
@@ -33,16 +44,20 @@ function renderTv() {
 
   const banners = [];
   if (t.reorderAlert) {
-    banners.push(`<div class="alert-banner alert-yellow">⚠ RE-ORDER LEVEL REACHED (${t.totalStock.toLocaleString()} L ≤ ${t.reorderLevel.toLocaleString()} L) — SEND SIGNAL TO HQ</div>`);
+    banners.push(
+      `<div class="alert-banner alert-yellow">⚠ RE-ORDER LEVEL REACHED (${t.totalStock.toLocaleString()} L ≤ ${t.reorderLevel.toLocaleString()} L) — SEND SIGNAL TO HQ</div>`
+    );
   }
   t.deadStockAlerts.forEach((b) => {
-    banners.push(`<div class="alert-banner alert-red">🚨 DEAD STOCK LIMIT HIT — ${escapeHtml(b.name.toUpperCase())} AT ${b.balance.toLocaleString()} L (LIMIT: ${b.deadStock.toLocaleString()} L)</div>`);
+    banners.push(
+      `<div class="alert-banner alert-red">🚨 DEAD STOCK LIMIT HIT — ${escapeHtml(b.name.toUpperCase())} AT ${b.balance.toLocaleString()} L (LIMIT: ${b.deadStock.toLocaleString()} L)</div>`
+    );
   });
   $('tvAlertZone').innerHTML = banners.join('');
 
   $('tvVendorTanks').innerHTML = state.vendors.map(renderVendorTankCard).join('');
   $('tvManifold').innerHTML = renderManifoldSvg();
-  $('tvBowsers').innerHTML = state.bowsers.map(renderBowserCard).join('');
+  $('tvBowserCards').innerHTML = state.bowsers.map(renderBowserCard).join('');
 
   const latest = state.transactions[0];
   $('tvTicker').textContent = latest
@@ -57,18 +72,39 @@ async function playTvAnimation(anim) {
 
   if (anim.kind === 'transfer') {
     await animateFlow(document, anim.vendorId, anim.bowserId, 2400, (t) => {
-      setVendorVisual(document, anim.vendorId, anim.vendorBefore + (anim.vendorAfter - anim.vendorBefore) * t, anim.vendorScale);
-      setBowserVisual(document, anim.bowserId, anim.bowserBefore + (anim.bowserAfter - anim.bowserBefore) * t, anim.bowserCap);
+      setVendorVisual(
+        document,
+        anim.vendorId,
+        anim.vendorBefore + (anim.vendorAfter - anim.vendorBefore) * t,
+        anim.vendorScale
+      );
+      setBowserVisual(
+        document,
+        anim.bowserId,
+        anim.bowserBefore + (anim.bowserAfter - anim.bowserBefore) * t,
+        anim.bowserCap
+      );
     });
   } else if (anim.kind === 'vendor') {
     await animateFlow(document, anim.vendorId, null, 1200, (t) => {
-      setVendorVisual(document, anim.vendorId, anim.vendorBefore + (anim.vendorAfter - anim.vendorBefore) * t, anim.vendorScale);
+      setVendorVisual(
+        document,
+        anim.vendorId,
+        anim.vendorBefore + (anim.vendorAfter - anim.vendorBefore) * t,
+        anim.vendorScale
+      );
     });
   } else if (anim.kind === 'bowser') {
     await animateFlow(document, null, anim.bowserId, 1200, (t) => {
-      setBowserVisual(document, anim.bowserId, anim.bowserBefore + (anim.bowserAfter - anim.bowserBefore) * t, anim.bowserCap);
+      setBowserVisual(
+        document,
+        anim.bowserId,
+        anim.bowserBefore + (anim.bowserAfter - anim.bowserBefore) * t,
+        anim.bowserCap
+      );
     });
   }
+
   badge.classList.add('hidden');
 }
 
