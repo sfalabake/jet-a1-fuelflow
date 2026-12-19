@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Solomon Oluwadunsin Falabake">
+  <meta name="description" content="Jet-A1 FuelFlow — Dynamic aviation fuel inventory monitoring system with live animated storage tanks, bowser levels, transfer animations, alerts, and TV wallboard display.">
+  <title>Jet-A1 FuelFlow | Operations Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+  <script src="js/lastmodified.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">JF</div>
+      <div>
+        <h1>Jet-A1 FuelFlow</h1>
+        <p class="subtitle">Dynamic Aviation Fuel Inventory &amp; Monitoring System</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="roleBadge" class="role-badge role-admin">Role: Admin</span>
+      <button type="button" id="openRoleBtn" class="btn btn-outline">Switch Role / Sign In</button>
+      <a href="tv.html" target="_blank" rel="noopener" class="btn btn-accent">Open TV Display ↗</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Active Alert Banners -->
+    <section id="alertZone" class="alert-zone" aria-live="polite"></section>
+
+    <!-- Top KPI Bar -->
+    <section class="kpi-grid" aria-label="Inventory Summary">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Jet-A1 Stock</span>
+        <strong id="kpiTotal" class="kpi-value">0 L</strong>
+        <span class="kpi-sub">Vendors + Bowsers (incl. dead stock)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Vendor Holding</span>
+        <strong id="kpiVendors" class="kpi-value">0 L</strong>
+        <span class="kpi-sub">Auto-scaled • No fixed cap</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Bowser Stock</span>
+        <strong id="kpiBowsers" class="kpi-value">0 L</strong>
+        <span class="kpi-sub" id="kpiBowserCap">Combined Cap: 43,000 L</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Re-order Threshold</span>
+        <strong id="kpiReorder" class="kpi-value">100,000 L</strong>
+        <span class="kpi-sub" id="kpiStatus">Status: Healthy</span>
+      </div>
+    </section>
+
+    <!-- Live Animated Fuel Stage -->
+    <section class="panel stage-panel" aria-label="Live Fuel Storage Graphics">
+      <div class="panel-head">
+        <h2>Live Fuel Flow Schematic</h2>
+        <span id="flowBadge" class="flow-badge hidden"></span>
+      </div>
+
+      <div id="vendorTanksRow" class="tanks-row"></div>
+      <div id="manifoldContainer" class="manifold-container"></div>
+      <div id="bowsersRow" class="bowsers-row"></div>
+    </section>
+
+    <!-- Operations Console Tabs -->
+    <section class="panel console-panel">
+      <nav class="tab-bar" role="tablist" aria-label="System Modules">
+        <button type="button" class="tab-btn active" data-tab="operations" role="tab" aria-selected="true">Operations</button>
+        <button type="button" class="tab-btn" data-tab="transactions" role="tab" aria-selected="false">Transaction Log</button>
+        <button type="button" class="tab-btn" data-tab="reconciliation" role="tab" aria-selected="false">Reconciliation &amp; Reports</button>
+        <button type="button" class="tab-btn" data-tab="audit" role="tab" aria-selected="false">Audit Trail</button>
+        <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">Admin Settings</button>
+      </nav>
+
+      <!-- Tab 1: Operations -->
+      <div id="tab-operations" class="tab-pane active">
+        <div id="readOnlyNotice" class="info-banner hidden">
+          Viewer mode is active. Sign in as <strong>Operator</strong> or <strong>Admin</strong> to record transactions.
+        </div>
+
+        <div class="ops-grid">
+          <!-- Vendor -> Bowser Animated Transfer -->
+          <form id="transferForm" class="op-card">
+            <h3>1. Collect Fuel (Vendor → Bowser)</h3>
+            <p class="op-desc">Triggers live animated pipe flow and updates both balances immediately.</p>
+            <label>Source Vendor
+              <select id="trVendor" required></select>
+            </label>
+            <label>Receiving Bowser
+              <select id="trBowser" required></select>
+            </label>
+            <label>Quantity to Collect (L)
+              <input type="number" id="trQty" min="1" step="1" placeholder="e.g. 20000" required>
+            </label>
+            <label>Personnel Responsible
+              <input type="text" id="trPerson" placeholder="Name / Staff ID" required>
+            </label>
+            <label>Reference / Voucher No.
+              <input type="text" id="trRef" placeholder="Optional ref">
+            </label>
+            <button type="submit" class="btn btn-primary full-width">Execute Animated Transfer</button>
+          </form>
+
+          <!-- New Vendor Allocation (No fixed cap) -->
+          <form id="allocationForm" class="op-card" data-admin-only="true">
+            <h3>2. New Vendor Allocation</h3>
+            <p class="op-desc">No fixed capacity cap — tank scale expands automatically for large allocations.</p>
+            <label>Target Vendor
+              <select id="alVendor" required></select>
+            </label>
+            <label>Allocated Quantity (L)
+              <input type="number" id="alQty" min="1" step="1" placeholder="e.g. 300000" required>
+            </label>
+            <label>Initial Draw Already Taken (L)
+              <input type="number" id="alOffset" min="0" step="1" value="0">
+            </label>
+            <label>Signal / REF &amp; DTG
+              <input type="text" id="alRef" placeholder="e.g. REF LOG/442 DTG 191600A">
+            </label>
+            <label>Authorised By
+              <input type="text" id="alPerson" placeholder="Name / Supervisor" required>
+            </label>
+            <button type="submit" class="btn btn-secondary full-width">Credit Allocation</button>
+          </form>
+
+          <!-- Aircraft Fuel Issue -->
+          <form id="issueForm" class="op-card">
+            <h3>3. Issue Fuel (Bowser → Aircraft)</h3>
+            <p class="op-desc">Deducts from selected bowser. Triggers red alert if dead stock limit is hit.</p>
+            <label>Dispensing Bowser
+              <select id="isBowser" required></select>
+            </label>
+            <label>Aircraft Tail / Flight ID
+              <input type="text" id="isAircraft" placeholder="e.g. AC-039 DO 228" required>
+            </label>
+            <label>Quantity Issued (L)
+              <input type="number" id="isQty" min="1" step="1" placeholder="e.g. 3700" required>
+            </label>
+            <label>Captain / Pilot Name
+              <input type="text" id="isPilot" placeholder="Receiving pilot name" required>
+            </label>
+            <label>Fuelling Operator
+              <input type="text" id="isPerson" placeholder="Operator name" required>
+            </label>
+            <button type="submit" class="btn btn-warn full-width">Record Aircraft Issue</button>
+          </form>
+
+          <!-- Loss / Water Check -->
+          <form id="lossForm" class="op-card" data-admin-only="true">
+            <h3>4. Water Check / Loss Adjustment</h3>
+            <p class="op-desc">Deducts verified accumulated water-check or evaporation losses.</p>
+            <label>Affected Bowser
+              <select id="lsBowser" required></select>
+            </label>
+            <label>Loss Quantity (L)
+              <input type="number" id="lsQty" min="1" step="1" placeholder="e.g. 187" required>
+            </label>
+            <label>Period / Month Label
+              <input type="text" id="lsRef" placeholder="e.g. Water Check Dec 26">
+            </label>
+            <label>Verified By
+              <input type="text" id="lsPerson" placeholder="Supervisor name" required>
+            </label>
+            <button type="submit" class="btn btn-danger full-width">Record Loss Adjustment</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab 2: Transaction Log -->
+      <div id="tab-transactions" class="tab-pane">
+        <div class="toolbar">
+          <input type="search" id="txSearch" placeholder="Search vendor, bowser, personnel, aircraft, ref...">
+          <select id="txFilterType">
+            <option value="all">All Types</option>
+            <option value="transfer">Bowser Transfer</option>
+            <option value="allocation">Vendor Allocation</option>
+            <option value="issue">Aircraft Issue</option>
+            <option value="loss">Loss / Water Check</option>
+            <option value="opening">Opening Stock</option>
+          </select>
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date / Time</th>
+                <th>Type</th>
+                <th>From → To</th>
+                <th>Qty (L)</th>
+                <th>Personnel / Pilot</th>
+                <th>Reference</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Reconciliation & Reports -->
+      <div id="tab-reconciliation" class="tab-pane">
+        <div id="reconGrid" class="recon-grid"></div>
+        <div class="report-controls">
+          <label>From Date <input type="date" id="repFrom"></label>
+          <label>To Date <input type="date" id="repTo"></label>
+          <button type="button" id="genReportBtn" class="btn btn-primary">Generate Summary</button>
+          <button type="button" id="copyReportBtn" class="btn btn-accent">Copy for WhatsApp</button>
+          <button type="button" id="printReportBtn" class="btn btn-outline">Print Report</button>
+        </div>
+        <pre id="reportPreview" class="report-preview"></pre>
+      </div>
+
+      <!-- Tab 4: Audit Trail -->
+      <div id="tab-audit" class="tab-pane">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Role</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 5: Admin Settings -->
+      <div id="tab-settings" class="tab-pane">
+        <div id="settingsGuard" class="info-banner hidden">
+          Admin PIN required to adjust thresholds or reset system data.
+        </div>
+        <form id="settingsForm" class="settings-card" data-admin-only="true">
+          <h3>Alert Thresholds</h3>
+          <div class="grid-3">
+            <label>Global Re-order Level (L) — Yellow Alert
+              <input type="number" id="setReorder" min="0" step="100" required>
+            </label>
+            <label>Mercedes Dead Stock (L) — Red Alert
+              <input type="number" id="setMercDead" min="0" step="100" required>
+            </label>
+            <label>Volvo Dead Stock (L) — Red Alert
+              <input type="number" id="setVolvoDead" min="0" step="100" required>
+            </label>
+          </div>
+          <p class="hint">Vendor tanks intentionally have no fixed capacity cap so allocations of any size automatically rescale the tank graphics.</p>
+          <button type="submit" class="btn btn-primary">Save Thresholds</button>
+        </form>
+
+        <div class="settings-card" data-admin-only="true">
+          <h3>Data Backup &amp; Reset</h3>
+          <div class="btn-row">
+            <button type="button" id="exportJsonBtn" class="btn btn-secondary">Download JSON Backup</button>
+            <button type="button" id="loadDemoBtn" class="btn btn-outline">Load Proposal Demo (100kL Lubcon)</button>
+            <button type="button" id="resetZeroBtn" class="btn btn-danger">Reset All Balances to 0 L</button>
+          </div>
+          <p class="hint">Default PINs (frontend demo access control): <strong>Admin</strong> = <code>1234</code>, <strong>Operator</strong> = <code>2222</code>, <strong>Viewer</strong> = no PIN.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Role Switch Modal -->
+  <dialog id="roleModal" class="modal">
+    <form id="roleForm" method="dialog" class="modal-body">
+      <h3>Switch Access Role</h3>
+      <label>Select Role
+        <select id="roleSelect">
+          <option value="viewer">Viewer (Read-Only / TV)</option>
+          <option value="operator">Operator (Transfers &amp; Fueling)</option>
+          <option value="admin">Admin / Supervisor (Full Control)</option>
+        </select>
+      </label>
+      <label>Your Name
+        <input type="text" id="roleNameInput" placeholder="e.g. Supervisor" required>
+      </label>
+      <label id="pinLabel">PIN (Admin: 1234 • Operator: 2222)
+        <input type="password" id="rolePinInput" inputmode="numeric" placeholder="Enter PIN">
+      </label>
+      <p id="roleError" class="form-error hidden"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Apply Role</button>
+        <button type="button" id="cancelRoleBtn" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    <p>&copy; <span id="currentYear"></span> Solomon Oluwadunsin Falabake | Jet-A1 FuelFlow</p>
+    <p id="lastModified"></p>
+  </footer>
+</body>
+</html>

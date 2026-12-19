@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Solomon Oluwadunsin Falabake">
+  <meta name="description" content="Jet-A1 FuelFlow Live TV Wallboard — real-time animated aviation fuel storage tanks, bowser capacities, and threshold alerts.">
+  <title>Jet-A1 FuelFlow | Live TV Wallboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/tv.js"></script>
+  <script src="js/lastmodified.js" defer></script>
+</head>
+<body class="tv-mode">
+  <header class="tv-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">JF</div>
+      <div>
+        <h1>JET-A1 FUELFLOW &mdash; LIVE MONITOR</h1>
+        <p class="subtitle"><span class="live-dot"></span> LIVE SYNC ACTIVE &bull; VENDOR TANKS AUTO-SCALED (NO FIXED CAP)</p>
+      </div>
+    </div>
+    <div class="tv-meta">
+      <div id="tvClock" class="tv-clock">--:--:--</div>
+      <div class="tv-controls">
+        <button type="button" id="fullscreenBtn" class="btn btn-outline btn-sm">Fullscreen</button>
+        <a href="index.html" class="btn btn-secondary btn-sm">Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <section id="tvAlertZone" class="alert-zone" aria-live="polite"></section>
+
+    <section class="tv-kpis">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Stock</span>
+        <strong id="tvTotal" class="kpi-value">0 L</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Vendor Stock</span>
+        <strong id="tvVendors" class="kpi-value">0 L</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Bowser Stock</span>
+        <strong id="tvBowsers" class="kpi-value">0 L</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Re-order Level</span>
+        <strong id="tvReorder" class="kpi-value">100,000 L</strong>
+      </div>
+    </section>
+
+    <section class="panel stage-panel tv-stage">
+      <div class="panel-head">
+        <h2>DEPOT TANKS &amp; OPERATIONAL BOWSERS</h2>
+        <span id="tvFlowBadge" class="flow-badge hidden"></span>
+      </div>
+      <div id="tvVendorTanks" class="tanks-row"></div>
+      <div id="tvManifold" class="manifold-container"></div>
+      <div id="tvBowsers" class="bowsers-row"></div>
+    </section>
+
+    <section class="ticker-bar">
+      <span class="ticker-label">LAST MOVEMENT</span>
+      <span id="tvTicker">Awaiting transactions...</span>
+    </section>
+  </main>
+
+  <footer class="app-footer tv-footer">
+    <p>&copy; <span id="currentYear"></span> Solomon Oluwadunsin Falabake | Jet-A1 FuelFlow Live Display</p>
+    <p id="lastModified"></p>
+  </footer>
+</body>
+</html>
