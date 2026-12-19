@@ -12,12 +12,24 @@ function updateClock() {
   $('tvClock').textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
 }
 
+function syncFullscreenState() {
+  const isFs = Boolean(document.fullscreenElement) || window.innerHeight >= window.screen.height - 5;
+  document.body.classList.toggle('is-fullscreen', isFs);
+  const btn = $('fullscreenBtn');
+  if (btn) btn.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+}
+
 function renderTv() {
   const t = computeTotals(state);
   $('tvTotal').textContent = `${t.totalStock.toLocaleString()} L`;
   $('tvVendors').textContent = `${t.vendorTotal.toLocaleString()} L`;
   $('tvBowsers').textContent = `${t.bowserTotal.toLocaleString()} L`;
   $('tvReorder').textContent = `${t.reorderLevel.toLocaleString()} L`;
+
+  const headerTotal = $('tvHeaderTotal');
+  if (headerTotal) {
+    headerTotal.textContent = `TOTAL STOCK: ${t.totalStock.toLocaleString()} L`;
+  }
 
   const banners = [];
   if (t.reorderAlert) {
@@ -64,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateClock();
   setInterval(updateClock, 1000);
   renderTv();
+  syncFullscreenState();
 
   $('fullscreenBtn').addEventListener('click', () => {
     if (!document.fullscreenElement) {
@@ -72,6 +85,9 @@ document.addEventListener('DOMContentLoaded', () => {
       document.exitFullscreen?.();
     }
   });
+
+  document.addEventListener('fullscreenchange', syncFullscreenState);
+  window.addEventListener('resize', syncFullscreenState);
 
   onSyncMessage(async (packet) => {
     if (packet.type === 'STATE_UPDATE' && packet.state) {
